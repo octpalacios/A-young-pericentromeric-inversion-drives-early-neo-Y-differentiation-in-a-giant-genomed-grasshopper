@@ -26,7 +26,7 @@ herro_both_flowcells_corrected.fasta
 "
 
 # Genome
-FASTA=P_dechambrei.HiFi.ONT.p_ctg.clean.fasta
+FASTA=pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.p_ctg.clean.fasta
 
 ml bioinfo-tools purge_dups/1.2.6
 
@@ -67,48 +67,7 @@ mv hap.fa hap1.fa
 rm *aln.paf.gz ref.mmi ref.mmi.split
 
 ml bioinfo-tools perl_modules/5.32.1
-FASTA1=P_dechambrei.HiFi.ONT.p_ctg.clean.purged1.fasta
+FASTA1=pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.p_ctg.clean.purged1.fasta
 ml bioinfo-tools perl_modules/5.32.1
 perl /crex/proj/snic2021-6-151/private/scripts/assemblathon_stats_updated.pl $FASTA1 > $FASTA1.stats
-
-#####
-ml bioinfo-tools purge_dups/1.2.6
-
-# Step 5. Merge hap.fa and *purged1.hap.fa and redo the above steps to get a decent haplotig set.
-cat P_dechambrei.HiFi.ONT.p_ctg.clean.purged1.fasta hap1.fa > P_dechambrei.HiFi.ONT.p_ctg.clean.purged1.fasta.hap.fa
-FASTA=P_dechambrei.HiFi.ONT.p_ctg.clean.purged1.fasta.hap.fa
-
-minimap2 -t 20 -I 100G -d ref.mmi2 $FASTA    # it needs -C fat
-
-for i in $FASTQFILES
-do
-    minimap2 -t 10 -x map-hifi ref.mmi2 $i | pigz -9 -kc -p 10 > "${i}.aln2.paf.gz"
-done
-
-pbcstat *.aln2.paf.gz   # (produces PB.base.cov and PB.stat files)
-mv PB.base.cov PB.base.2.cov
-mv PB.cov.wig PB.cov.2.wig
-mv PB.stat PB.2.stat
-calcuts PB.2.stat > cutoffs2 2>calcults2.log
-
-# ml bioinfo-tools gcc python3 (it takes ~4h)
-hist_plot.py -c cutoffs2 PB.base.2.cov PB.base.2.cov.png
-
-# Step 2. Split an assembly and do a self-self alignment. Commands are following (it requires -C fat and ~12h)
-split_fa $FASTA > assembly.fasta.split2
-minimap2 -t 20 -I 100G -d ref.mmi.split2 assembly.fasta.split2
-minimap2 -t 20 -xasm5 -DP assembly.fasta.split2 assembly.fasta.split2 | pigz -9 -kc -p 20 > assembly.fasta.split.self2.paf.gz
-
-# Step 3. Purge haplotigs and overlaps with the following command (it requires -C fat):.
-purge_dups -2 -T cutoffs2 -c PB.base.2.cov assembly.fasta.split.self2.paf.gz > dups.2.bed 2> purge_dups2.log
-purge_dups -2 -T cutoff2_rewrited -c PB.base.2.cov assembly.fasta.split2.self.paf.gz > dups.2.bed 2> purge_dups2.log
-
-# Step 4. Get purged primary and haplotig sequences from draft assembly.
-get_seqs -e dups.2.bed $FASTA
-mv purged.fa P_dechambrei.HiFi.ONT.p_ctg.clean.purged2.fasta
-mv hap.fa hap2.fa
-
-ml bioinfo-tools perl_modules/5.32.1
-FASTA=P_dechambrei.HiFi.ONT.p_ctg.clean.purged2.fasta
-perl /crex/proj/snic2021-6-151/private/scripts/assemblathon_stats_updated.pl $FASTA > $FASTA.stats
 
