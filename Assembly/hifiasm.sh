@@ -71,17 +71,18 @@ ONT_READS="
 "
 
 # Run hifiasm with HiFi reads and ONT herro-corrected reads
+OUT="pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp"
 HiFiasm=/crex/proj/snic2021-6-151/private/scripts/hifiasm
 $HiFiasm/hifiasm -o P_dechambrei.asm -t 20 $PACBIO_READS $ONT_READS
 
 # Get the fasta file from the generated primary cgt .gfa file 
-awk '/^S/{print ">"$2;print $3}' P_dechambrei.asm.hic.hap1.p_ctg.gfa > P_dechambrei.asm.hic.hap1.p_ctg.fasta
-awk '/^S/{print ">"$2;print $3}' P_dechambrei.asm.hic.hap2.p_ctg.gfa > P_dechambrei.asm.hic.hap2.p_ctg.fasta
-awk '/^S/{print ">"$2;print $3}' P_dechambrei.asm.hic.p_ctg.gfa > P_dechambrei.asm.hic.p_ctg.fasta
+awk '/^S/{print ">"$2;print $3}'pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.hap1.p_ctg.gfa > pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.hap1.p_ctg.fasta
+awk '/^S/{print ">"$2;print $3}' pr_032_dec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.hap2.p_ctg.gfa > pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.hap2.p_ctg.fasta
+awk '/^S/{print ">"$2;print $3}' pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.p_ctg.gfa > pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.p_ctg.fasta
 
 # Get stats
 ml bioinfo-tools perl_modules/5.32.1
-perl /crex/proj/snic2021-6-151/private/scripts/assemblathon_stats_updated.pl P_dechambrei.asm.hic.hap1.p_ctg.fasta > P_dechambrei.asm.hic.hap1.p_ctg.fasta.stats
-perl /crex/proj/snic2021-6-151/private/scripts/assemblathon_stats_updated.pl P_dechambrei.asm.hic.hap2.p_ctg.fasta > P_dechambrei.asm.hic.hap2.p_ctg.fasta.stats
-perl /crex/proj/snic2021-6-151/private/scripts/assemblathon_stats_updated.pl P_dechambrei.asm.hic.p_ctg.fasta > P_dechambrei.asm.hic.p_ctg.fasta.stats
+perl /crex/proj/snic2021-6-151/private/scripts/assemblathon_stats_updated.plpr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.hap1.p_ctg.fasta > pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.hap1.p_ctg.fasta.stats
+perl /crex/proj/snic2021-6-151/private/scripts/assemblathon_stats_updated.pl pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.hap2.p_ctg.fasta > pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.hap2.p_ctg.fasta.stats
+perl /crex/proj/snic2021-6-151/private/scripts/assemblathon_stats_updated.pl pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.p_ctg.fasta > pr_032_Pdec.ab8k.plus_corrected.hifiasm0.20.0.default.bp.p_ctg.fasta.stats
 
