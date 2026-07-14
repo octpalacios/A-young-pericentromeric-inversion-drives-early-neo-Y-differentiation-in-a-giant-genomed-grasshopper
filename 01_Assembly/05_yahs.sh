@@ -15,7 +15,7 @@ IFS=$'\n\t'
 ###############################
 # Input files & parameters
 ###############################
-FASTA="/crex/proj/snic2021-6-151/nobackup/private/Octavio/Emelanocephala/Verkko/verkko_asm/assembly.haplotype1.fasta"
+FASTA="P_dechambrei.HiFi.ONT.p_ctg.clean.purged1.fasta"
 BAM="/crex/proj/snic2021-6-151/nobackup/private/Octavio/Emelanocephala/Arima_HiC_mapping_pipeline/Verkko_hap1/out_deduplicated_files/for_tool_testing_rep1.sorted.bam"
 PREFIX="Emelanocephala.verkko.hap1.yahs.out"
 YAHSDIR="/crex/proj/snic2021-6-151/private/scripts/YaHS"
