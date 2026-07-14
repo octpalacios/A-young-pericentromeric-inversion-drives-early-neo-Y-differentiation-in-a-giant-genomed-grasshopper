@@ -13,7 +13,7 @@
 # load required modules 
 ml bioinfo-tools SMRT/13.0.0.207600
 
-# List of BAM files to convert to FASTQ
+# List of PacBio HiFi BAM files to convert to FASTA
 bam_files=(
 "/crex/proj/snic2021-6-151/private/DataDelivery_2024-11-20_13-28-32_ugc00356/files/pr_032/hifidata/pr_032_001/m84045_240514_130949_s1.hifi_rea
 ds.bc2001.bam"
@@ -50,8 +50,8 @@ done
 
 ml purge 
 
-# Define all FASTA file paths
-FASTQFILES="
+# Define all PacBio HiFi FASTA file
+PACBIO_READS="
 m84045_240514_130949_s1.hifi_reads.bc2001.fasta.gz
 m84045_240517_085310_s1.hifi_reads.bc2001.fasta.gz
 m84045_240528_111859_s2.hifi_reads.bc2001.fasta.gz
@@ -63,7 +63,6 @@ m84045_240702_080013_s1.hifi_reads.bc2001.fasta.gz
 m84045_240702_080013_s1.hifi_reads.bc2002.fasta.gz
 m84045_240702_095921_s2.hifi_reads.bc2001.fasta.gz
 m84045_240702_095921_s2.hifi_reads.bc2002.fasta.gz
-herro_both_flowcells_corrected.fasta
 "
 
 # Define ONT HERRO-corrected reads FASTA file
@@ -73,7 +72,7 @@ ONT_READS="
 
 # Run hifiasm with HiFi reads and ONT herro-corrected reads
 HiFiasm=/crex/proj/snic2021-6-151/private/scripts/hifiasm
-$HiFiasm/hifiasm -o P_dechambrei.asm -t 20 $PACBIO_READS $ONT
+$HiFiasm/hifiasm -o P_dechambrei.asm -t 20 $PACBIO_READS $ONT_READS
 
 # Get the fasta file from the generated primary cgt .gfa file 
 awk '/^S/{print ">"$2;print $3}' P_dechambrei.asm.hic.hap1.p_ctg.gfa > P_dechambrei.asm.hic.hap1.p_ctg.fasta
