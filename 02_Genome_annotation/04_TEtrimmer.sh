@@ -23,7 +23,7 @@ TEtrimmer="/crex/proj/snic2021-6-151/private/scripts/TEtrimmer/TEtrimmer/tetrimm
 PFAM="/crex/proj/snic2021-6-151/private/scripts/TEtrimmer"
 
 # Input FASTA (compressed or decompressed)
-FASTA_BASE="/crex/proj/snic2021-6-151/nobackup/private/Octavio/P_dechambrei/BUSCO/HiFi.ONT.p_ctg.clean_purge_dups1_yahs/Pdec.reference.split.fasta"
+FASTA_BASE="/crex/proj/snic2021-6-151/nobackup/private/Octavio/P_dechambrei/YaHS_HiC_scaffolding/HiFi_ONT_primary_purge_dups_1_sca1/out_JBAT.FINAL.reordered.renamed.fa"
 WORKDIR="$(dirname "$FASTA_BASE")"
 
 if [[ -f "${FASTA_BASE}.gz" ]]; then
