@@ -1,8 +1,6 @@
 # A-young-pericentromeric-inversion-drives-early-neo-Y-differentiation-in-a-giant-genomed-grasshopper
 
 # Repository structure
-Scripts: contains code to reproduce analyses, simulations and figures.
+This repository provides the code and data necessary to reproduce all analyses, simulations, and figures reported in the manuscript.
 
-Data: includes the datasets analysed for this manuscript.
-
-The names of all other files should be self-explanatory. If they are not, please open an issue in this repository.
+The remaining files and directories are named to reflect their contents. If any aspect of the repository is unclear, please open an issue, and we will be happy to clarify.
