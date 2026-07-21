@@ -10,16 +10,16 @@
 #SBATCH -n 10
 
 # Run TideCluster
-#source /crex/proj/snic2021-6-151/private/scripts/miniconda3/bin/activate
+source /crex/proj/snic2021-6-151/private/scripts/miniconda3/bin/activate
 ##mamba create -n tidecluster -c conda-forge -c bioconda -c petrnovak tidecluster
-#conda activate tidecluster
-#FASTA=/crex/proj/snic2021-6-151/nobackup/private/Octavio/P_dechambrei/YaHS_HiC_scaffolding/HiFi_ONT_primary_purge_dups_1_sca1/out_JBAT.FINAL.reordered.renamed.fa
+conda activate tidecluster
+FASTA=/crex/proj/snic2021-6-151/nobackup/private/Octavio/P_dechambrei/YaHS_HiC_scaffolding/HiFi_ONT_primary_purge_dups_1_sca1/out_JBAT.FINAL.reordered.renamed.fa
 
 # simpli run all steps at once
-#TideCluster.py run_all -c 10 -pr Pdec_sat -f $FASTA
+TideCluster.py run_all -c 10 -pr Pdec_sat -f $FASTA
 
-#conda deactivate
-#conda deactivate
+conda deactivate
+conda deactivate
 
 ##############################################################################################################################################
 # ================== TideCluster2RM =================
@@ -27,13 +27,13 @@
 
 # Script to process the output of TideCluster to produce a consensus library (Lore script) 
 
-#ml bioinfo-tools python
+ml bioinfo-tools python
 
 # monomers
-#python /crex/proj/snic2021-6-151/private/scripts/TideCluster2RM.py Pdec_sat_tarean_report.tsv -m > Pdec_sat_consensus_monomers_library.fasta
+python /crex/proj/snic2021-6-151/private/scripts/TideCluster2RM.py Pdec_sat_tarean_report.tsv -m > Pdec_sat_consensus_monomers_library.fasta
 
 # dimers
-#python /crex/proj/snic2021-6-151/private/scripts/TideCluster2RM.py Pdec_sat_tarean_report.tsv > Pdec_sat_consensus_dimers_library.fasta
+python /crex/proj/snic2021-6-151/private/scripts/TideCluster2RM.py Pdec_sat_tarean_report.tsv > Pdec_sat_consensus_dimers_library.fasta
 
 #######################################################################
 # ================== BLAST =================
