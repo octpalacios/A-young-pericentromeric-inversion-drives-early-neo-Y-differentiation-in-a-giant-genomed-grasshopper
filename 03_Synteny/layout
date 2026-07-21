@@ -1,0 +1,5 @@
+# y,xstart, xend, rotation, color, label, va, bed
+.6,	.1,	.8,	0,	green,	Sgreg,	top,	Sgreg.bed
+.4,	.1,	.8,	0,	red,	Pdec,	bottom,	Pdec.bed
+# edges
+e, 0, 1, Sgreg.Pdec.anchors.simple.inv
