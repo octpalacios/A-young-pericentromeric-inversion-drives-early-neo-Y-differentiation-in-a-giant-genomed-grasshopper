@@ -467,3 +467,73 @@ cat("Autosomes vs hap neo-XR: median diff =",
 cat("Autosomes vs hap neo-Y : median diff =",
     round(median(autosome_window_fracs) - median(rep_cov_Y$frac_covered), 4),
     "| Wilcoxon p =", format.pval(wilcox_Y$p.value, digits = 3), "\n")
+
+## ---- 9. Repeat content inside vs outside the neo-Y inversion ----
+## Directly tests whether repeat content is elevated specifically within the
+## inversion (the alternative explanation raised in the Discussion for why
+## no chromosome-wide repeat signal was detected), using the same per-window
+## repeat coverage data (rep_cov_Y) already computed for hap neo-Y, split by
+## the inversion breakpoints established in the Results section
+## (~1,094.6-1,156.9 Mb on the neo-Y haplotype).
+
+# EDIT if breakpoints change: coordinates are in REAL Mb, on neo-Y haplotype
+INVERSION_START_MB <- 1094.6
+INVERSION_END_MB   <- 1156.9
+
+rep_Y_df <- as.data.frame(rep_cov_Y)   # GRanges -> data.frame (start/end in scaled units)
+rep_Y_df$mid_mb <- (rep_Y_df$start + rep_Y_df$end) / 2 * SCALE / 1e6
+rep_Y_df$region <- ifelse(rep_Y_df$mid_mb >= INVERSION_START_MB & rep_Y_df$mid_mb <= INVERSION_END_MB,
+                          "inside", "outside")
+
+cat("\nWindows classified inside/outside the neo-Y inversion:\n")
+print(table(rep_Y_df$region))
+
+inside_fracs  <- rep_Y_df$frac_covered[rep_Y_df$region == "inside"]
+outside_fracs <- rep_Y_df$frac_covered[rep_Y_df$region == "outside"]
+
+cat("\nMedian repeat content inside inversion :", round(median(inside_fracs), 4), "\n")
+cat("Median repeat content outside inversion:", round(median(outside_fracs), 4), "\n")
+
+## NOTE: same pseudoreplication caveat as the autosome comparison above -
+## 1 Mb windows are spatially autocorrelated, so treat the p-value as
+## indicative and interpret it alongside the magnitude of the median
+## difference, not in isolation.
+wilcox_inversion <- wilcox.test(inside_fracs, outside_fracs)
+cat("Wilcoxon rank-sum test, inside vs outside inversion: p =",
+    format.pval(wilcox_inversion$p.value, digits = 3), "\n")
+
+## Genome-wide (aggregate) masked fraction inside vs outside, for a
+## magnitude estimate independent of the per-window test above
+merged_Y_all <- reduce(rep_Y, ignore.strand = TRUE)   # all repeat classes, hap neo-Y
+merged_Y_df  <- as.data.frame(merged_Y_all)
+merged_Y_df$mid_mb <- (merged_Y_df$start + merged_Y_df$end) / 2 * SCALE / 1e6
+merged_Y_df$region <- ifelse(merged_Y_df$mid_mb >= INVERSION_START_MB & merged_Y_df$mid_mb <= INVERSION_END_MB,
+                             "inside", "outside")
+
+inside_bp  <- sum(merged_Y_df$width[merged_Y_df$region == "inside"]) * SCALE
+outside_bp <- sum(merged_Y_df$width[merged_Y_df$region == "outside"]) * SCALE
+inside_total_bp  <- (INVERSION_END_MB - INVERSION_START_MB) * 1e6
+outside_total_bp <- LEN_Y - inside_total_bp
+
+cat("\nAggregate masked fraction inside inversion :",
+    round(inside_bp / inside_total_bp, 4), "\n")
+cat("Aggregate masked fraction outside inversion:",
+    round(outside_bp / outside_total_bp, 4), "\n")
+
+## Optional: per-class breakdown, to check whether any specific repeat class
+## (rather than repeat content overall) differs inside vs outside
+class_cov_Y_df <- class_cov_Y
+class_cov_Y_df$mid_mb <- (class_cov_Y_df$start + class_cov_Y_df$end) / 2 * SCALE / 1e6
+class_cov_Y_df$region <- ifelse(class_cov_Y_df$mid_mb >= INVERSION_START_MB & class_cov_Y_df$mid_mb <= INVERSION_END_MB,
+                                "inside", "outside")
+
+cat("\nPer-class median repeat content, inside vs outside inversion:\n")
+for (cl in REPEAT_CLASSES) {
+  med_in  <- median(class_cov_Y_df[[cl]][class_cov_Y_df$region == "inside"])
+  med_out <- median(class_cov_Y_df[[cl]][class_cov_Y_df$region == "outside"])
+  p_cl <- wilcox.test(class_cov_Y_df[[cl]][class_cov_Y_df$region == "inside"],
+                      class_cov_Y_df[[cl]][class_cov_Y_df$region == "outside"])$p.value
+  cat(sprintf("  %-10s inside = %.4f | outside = %.4f | p = %s\n",
+              cl, med_in, med_out, format.pval(p_cl, digits = 3)))
+}
+
