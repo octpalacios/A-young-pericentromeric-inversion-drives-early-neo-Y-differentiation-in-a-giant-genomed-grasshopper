@@ -217,8 +217,8 @@ ggsave("neoXY_alignment_dotplots.pdf", p_combined,
        width = 8.5, height = 11, dpi = 300, units = "in")
 
 ##################################################################
-### So there's a large inversion at one end of the neo-Y. ###
-# Smart cross-check — measuring the same inversion in two independent 
+# Estimate inversion size from two alignments:
+# neo-Y vs reference neo-X, and neo-Y vs neo-XR haplotype.
 # comparisons is exactly how you confirm its true size rather than 
 # trusting one alignment. The catch is that the neo-Y is the query 
 # in the ref comparison but, after the swap I applied, it's the target 
@@ -243,7 +243,7 @@ inv_blocks <- function(paf, coord = "q", g = 1e6) {
   b[order(-b$size_Mb), ]
 }
 
-## which axis holds the neo-Y? (works because you renamed the tracks)
+## which axis holds the neo-Y? (works equires renamed tracks)
 neoY_axis <- function(paf) {
   if      (any(grepl("neo-?Y", paf$q.name, ignore.case = TRUE))) "q"
   else if (any(grepl("neo-?Y", paf$t.name, ignore.case = TRUE))) "t"
@@ -267,41 +267,15 @@ xr.coord <- if (neoY_axis(hap) == "q") "t" else "q"
 b.xr <- inv_blocks(hap, coord = xr.coord)
 
 head(a, 3); head(b, 3); head(b.xr, 3)
-# The hap-vs-hap, where the two haplotypes are more similar 
-# and align densely, captures it as a single clean block: 61.7 Mb (3,061 alignments). 
-# So both land at ~58–62 Mb.
 
 # Confirm by merging the reference fragments with a larger gap:
 inv_blocks(ref, coord = "q", g = 5e6)   # 1.9 / 2.9 Mb gaps now merge -> one block
-# That nails it. With g = 5e6 the reference comparison collapses to a single block — 60.85 Mb,
-# Conclusion: The inversion sizze is ~61 Mb.
-
-## How to read the three top blocks:
-# If the neo-Y span from the ref comparison (a[1,]) and from the 
-# hap comparison (b[1,]) agree, that's the robust inversion size 
-# on the neo-Y — independent alignments converging on the same 
-# number means it's real and not a reference artifact. 
-# Their start/end should also line up if the same hapY scaffold_3 
-# assembly went into both files; if the coordinates are offset, 
-# the two runs used different neo-Y orientations/versions and 
-# I'd reconcile that first.
-# Then compare the neo-Y span (b[1,]) against the neo-XR span of 
-# the same block (b.xr[1,]). If they're close, it's a clean reciprocal 
-# inversion of one size. If the neo-Y span is meaningfully larger or 
-# smaller than the neo-XR span, the inverted segment has gained or 
-# lost sequence between the two haplotypes — i.e., it's an inversion 
-# plus an indel, and "the proper size" then depends on which haplotype 
-# I'm describing.
-# If neoY_axis() returns NA, the stored $paf still has the original 
-# names (I measured before adding the rename) — in that case set 
-# coord by hand after checking unique(hap$q.name) / unique(hap$t.name), 
-# where the neo-Y is the one named scaffold_3 (the neo-XR carries the hapXR_ prefix in that file). 
-# Keep g = 1e6 consistent across both so I'm comparing like with like; 
-# if the block comes out split in one comparison, raise g equally in both.
+# Merging gaps up to 5 Mb gives one 60.85 Mb block in the reference
+# alignment, compared with 61.7 Mb in the haplotype alignment (1 Mb gap).
 
 # Determine the fusion point coordinate.
 # The XR/XL fusion is simply where the XR-arm homology ends on the neo-Y
-# I have two comparisons against the same neo-Y: 
+# Two comparisons against the same neo-Y: 
 # - the XR-arm-only haplotype (HapNeoY_vs_HapXR) 
 # - and the full-length XR+XL haplotype (HapNeoY_vs_HapXRXL). 
 # The XR arm covers one stretch of the neo-Y; 
@@ -351,7 +325,7 @@ q <- sort(xr$q.start)
 jumps <- data.frame(pos = q[-length(q)], gap = diff(q))
 head(jumps[order(-jumps$gap), ], 5)         # the biggest neo-XR-specific (unaligned) blocks
 
-# Which comparison produced the "~75 Mb window with a ~12 Mb internal insertion" — the neo-XR (XR-only) haplotype, or the full-length XR+XL haplotype?
+# # Compare the aligned query span in the XR-only and XR+XL haplotypes. the "~75 Mb window with a ~12 Mb internal insertion" — the neo-XR (XR-only) haplotype, or the full-length XR+XL haplotype?
 ## neo-XR (XR-only) haplotype vs neo-Y: how wide is the homologous window, any big insertion?
 r1 <- range(c(plots$HapNeoY_vs_HapXR$paf$q.start,  plots$HapNeoY_vs_HapXR$paf$q.end))
 ## full-length XR+XL haplotype vs neo-Y: same
